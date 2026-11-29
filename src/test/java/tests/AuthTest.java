@@ -5,6 +5,7 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.testng.Assert;
 import org.testng.annotations.Test;
+import pages.AccountPage;
 import pages.LoginPage;
 import pages.SignupPage;
 
@@ -37,7 +38,6 @@ public class AuthTest extends BaseTest {
         String email = "ahmed" + System.currentTimeMillis() + "@gmail.com";
         String password = "Test@1234";
 
-        // Register through the Page Object
         SignupPage signupPage = new SignupPage(driver);
         signupPage.signup("Ahmed", email);
         signupPage.fillAccountInformation(password);
@@ -46,13 +46,10 @@ public class AuthTest extends BaseTest {
         Assert.assertEquals(signupPage.getAccountCreatedTitle(), "ACCOUNT CREATED!");
         signupPage.clickContinue();
 
-        // Cleanup: delete the account and verify (these steps move to an AccountPage later)
-        By deleteAccount = By.xpath("//a[@href='/delete_account']");
-        By accountDeletedTitle = By.cssSelector("h2[data-qa='account-deleted']");
-
-        wait.until(ExpectedConditions.elementToBeClickable(deleteAccount)).click();
-        String actualDelete = wait.until(ExpectedConditions.visibilityOfElementLocated(accountDeletedTitle)).getText();
-        Assert.assertEquals(actualDelete, "ACCOUNT DELETED!");
+        // Delete the account (cleanup) and verify it
+        AccountPage accountPage = new AccountPage(driver);
+        accountPage.deleteAccount();
+        Assert.assertEquals(accountPage.getAccountDeletedTitle(), "ACCOUNT DELETED!");
     }
 
     // ------------------------------------------------------------------
@@ -66,31 +63,23 @@ public class AuthTest extends BaseTest {
         String email = "ahmed" + System.currentTimeMillis() + "@gmail.com";
         String password = "Test@1234";
 
-        // Locators used by this test
-        By logoutLink = By.xpath("//a[@href='/logout']");
-        By loggedInAs = By.xpath("//a[contains(text(),'Logged in as')]");
-        By loginEmail = By.cssSelector("input[data-qa='login-email']");
-        By deleteAccount = By.xpath("//a[@href='/delete_account']");
-        By accountDeletedTitle = By.cssSelector("h2[data-qa='account-deleted']");
-
         // 1) Test data setup: create a new account (we end up logged in)
         registerNewUser(email, password);
 
         // 2) TC-06 Logout: click Logout and verify we are back on the login page
-        wait.until(ExpectedConditions.elementToBeClickable(logoutLink)).click();
-        wait.until(ExpectedConditions.visibilityOfElementLocated(loginEmail));
+        AccountPage accountPage = new AccountPage(driver);
+        accountPage.logout();
+        wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector("input[data-qa='login-email']")));
         Assert.assertTrue(driver.getCurrentUrl().contains("/login"), "Should be back on the login page after logout");
 
-        // 3) TC-03 Login: use the same account (through LoginPage) and verify "Logged in as ..."
+        // 3) TC-03 Login: use the same account and verify "Logged in as ..."
         LoginPage loginPage = new LoginPage(driver);
         loginPage.login(email, password);
-        String loggedText = wait.until(ExpectedConditions.visibilityOfElementLocated(loggedInAs)).getText();
-        Assert.assertTrue(loggedText.contains("Ahmed"), "Header should show the logged in user name");
+        Assert.assertTrue(accountPage.getLoggedInText().contains("Ahmed"), "Header should show the logged in user name");
 
         // 4) Cleanup: delete the account so we do not leave data on the site
-        wait.until(ExpectedConditions.elementToBeClickable(deleteAccount)).click();
-        String deletedText = wait.until(ExpectedConditions.visibilityOfElementLocated(accountDeletedTitle)).getText();
-        Assert.assertEquals(deletedText, "ACCOUNT DELETED!");
+        accountPage.deleteAccount();
+        Assert.assertEquals(accountPage.getAccountDeletedTitle(), "ACCOUNT DELETED!");
     }
 
     // ------------------------------------------------------------------
