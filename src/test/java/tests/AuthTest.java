@@ -75,7 +75,8 @@ public class AuthTest extends BaseTest {
 
         // Expected: error message is shown and we stay on the login page
         Assert.assertEquals(signupPage.getExistingEmailError(), "Email Address already exist!");
-        Assert.assertTrue(driver.getCurrentUrl().contains("/login"), "Should stay on the login page");
+        Assert.assertFalse(signupPage.isAccountInformationFormDisplayed(),
+                "The account information form should not open for an existing email");
 
         // Cleanup: log in with the existing account and delete it
         LoginPage loginPage = new LoginPage(driver);

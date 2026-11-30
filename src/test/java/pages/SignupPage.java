@@ -82,4 +82,7 @@ public class SignupPage {
     public String getExistingEmailError() {
         return wait.until(ExpectedConditions.visibilityOfElementLocated(existingEmailError)).getText();
     }
+    public boolean isAccountInformationFormDisplayed() {
+        return !driver.findElements(passwordField).isEmpty();
+    }
 }
