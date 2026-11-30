@@ -53,6 +53,39 @@ public class AuthTest extends BaseTest {
     }
 
     // ------------------------------------------------------------------
+    // TC-02: Register with an email that is already registered shows an error
+    // ------------------------------------------------------------------
+
+    @Test
+    public void registerWithExistingEmailShowsError() {
+        String email = "ahmed" + System.currentTimeMillis() + "@gmail.com";
+        String password = "Test@1234";
+
+        // Precondition: an account with this email already exists (we are logged in after this)
+        registerNewUser(email, password);
+
+        // Log out and go back to the signup form
+        AccountPage accountPage = new AccountPage(driver);
+        accountPage.logout();
+        driver.get("https://automationexercise.com/login");
+
+        // Try to register again with the SAME email
+        SignupPage signupPage = new SignupPage(driver);
+        signupPage.signup("Ahmed", email);
+
+        // Expected: error message is shown and we stay on the login page
+        Assert.assertEquals(signupPage.getExistingEmailError(), "Email Address already exist!");
+        Assert.assertTrue(driver.getCurrentUrl().contains("/login"), "Should stay on the login page");
+
+        // Cleanup: log in with the existing account and delete it
+        LoginPage loginPage = new LoginPage(driver);
+        loginPage.login(email, password);
+        accountPage.getLoggedInText(); // waits until the login finished
+        accountPage.deleteAccount();
+        Assert.assertEquals(accountPage.getAccountDeletedTitle(), "ACCOUNT DELETED!");
+    }
+
+    // ------------------------------------------------------------------
     // TC-03 + TC-06: Login with a valid account, then logout
     // The test creates its own account, so it does not depend on other tests.
     // ------------------------------------------------------------------
