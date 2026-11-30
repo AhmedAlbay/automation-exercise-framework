@@ -38,7 +38,7 @@ public class SignupPage {
     private final By zipcodeField = By.cssSelector("input[id='zipcode']");
     private final By mobileNumberField = By.cssSelector("input[id='mobile_number']");
     private final By createAccount = By.cssSelector("button[data-qa='create-account']");
-
+    private final By existingEmailError = By.xpath("//p[contains(text(),'already exist')]");
     // ---- Locators: result page ----
     private final By accountCreatedTitle = By.cssSelector("h2[data-qa='account-created']");
     private final By continueButton = By.cssSelector("a[data-qa='continue-button']");
@@ -78,5 +78,8 @@ public class SignupPage {
     // Step 4: press Continue (this logs the user in)
     public void clickContinue() {
         wait.until(ExpectedConditions.elementToBeClickable(continueButton)).click();
+    }
+    public String getExistingEmailError() {
+        return wait.until(ExpectedConditions.visibilityOfElementLocated(existingEmailError)).getText();
     }
 }
