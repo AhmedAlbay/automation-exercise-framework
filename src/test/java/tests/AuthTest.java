@@ -27,6 +27,27 @@ public class AuthTest extends BaseTest {
     }
 
     // ------------------------------------------------------------------
+    // TC-05: Login with an email that was never registered shows an error
+    // ------------------------------------------------------------------
+
+    @Test
+    public void loginWithUnregisteredEmailShowsError() {
+        // Unique email, so it can never belong to an existing account
+        String unregisteredEmail = "nouser" + System.currentTimeMillis() + "@gmail.com";
+
+        driver.get("https://automationexercise.com/login");
+        LoginPage loginPage = new LoginPage(driver);
+        loginPage.login(unregisteredEmail, "Test@1234");
+
+        // Expected 1: the error message is shown (this also waits for the page to settle)
+        Assert.assertEquals(loginPage.getTextErrorMessage(), "Your email or password is incorrect!");
+
+        // Expected 2: the user is NOT logged in
+        AccountPage accountPage = new AccountPage(driver);
+        Assert.assertFalse(accountPage.isLoggedInDisplayed(), "The user must not be logged in");
+    }
+
+    // ------------------------------------------------------------------
     // TC-01 + TC-07: Register a new user, then delete the account
     // ------------------------------------------------------------------
 
@@ -73,7 +94,7 @@ public class AuthTest extends BaseTest {
         SignupPage signupPage = new SignupPage(driver);
         signupPage.signup("Ahmed", email);
 
-        // Expected: error message is shown and we stay on the login page
+        // Expected: the error message is shown and the account information form does NOT open
         Assert.assertEquals(signupPage.getExistingEmailError(), "Email Address already exist!");
         Assert.assertFalse(signupPage.isAccountInformationFormDisplayed(),
                 "The account information form should not open for an existing email");
