@@ -29,7 +29,9 @@ public class AccountPage {
     public String getLoggedInText() {
         return wait.until(ExpectedConditions.visibilityOfElementLocated(loggedInAs)).getText();
     }
-
+    public boolean isLoggedInDisplayed() {
+        return !driver.findElements(loggedInAs).isEmpty();
+    }
     // Clicks Logout (a new page opens: the login page)
     public void logout() {
         wait.until(ExpectedConditions.elementToBeClickable(logoutLink)).click();
